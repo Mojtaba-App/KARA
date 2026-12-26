@@ -272,6 +272,14 @@ Completed the user guide, technical/database/security documentation updates, dep
 | Dependency/native packaging compatibility | Pin and test dependencies on Python 3.12/Windows before implementation; do not add `.xls` or crypto libraries without review. |
 | Scope and performance creep | Follow phase gates; paginate/debounce/offload work; measure required dataset sizes before optimizing. |
 
+## Windows installer delivery (complete)
+
+Added a per-user Windows installer. Frozen builds resolve Alembic files from the bundle root, ship migrations, fonts, and icons, and register `KARA.exe` for optional login startup. `packaging/build_windows.ps1` writes `dist/windows/KARA-Setup-<version>.exe`. A later installer with the same AppId upgrades the previous program files and keeps Qt user data. Tagging `v<version>` publishes that installer through `.github/workflows/release.yml`. Portable zip builds and automatic in-app updates remain deferred.
+
+**Known limitations:** Calendar holidays, FTS5, `.xls`, OS-global shortcuts, and at-rest encryption remain deferred. The installer is unsigned, so Windows SmartScreen may warn until a code-signing certificate is added.
+
+**Dependencies added:** PyInstaller 6.22.3 as a packaging tool. Inno Setup 6 is an external compiler, not a Python package.
+
 ## Phase report template
 
 For each completed phase, report: phase name; implemented features; files created/modified; architectural decisions; dependencies added; exact tests/commands and actual totals (passed/failed/skipped/coverage); manual workflow checks; known issues; security/performance considerations; remaining tasks. If a suite cannot run, state the reason and do not invent counts.

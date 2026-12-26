@@ -9,7 +9,7 @@
 - Runtime: Python 3.12 or newer when supported by pinned dependencies; PySide6 / Qt 6.
 - Persistence: local SQLite through SQLAlchemy 2.x and Alembic migrations.
 - Primary experience: Persian language, correct RTL layout and mixed-direction text; international contacts and explicit timezone behavior must also work.
-- No mandatory network, cloud service, installer, or portable package. An optional assistant may use a user-supplied provider key and must leave the offline workflow intact when disabled. The assistant uses a profile-owned guide and a non-sensitive app snapshot; it does not receive private records unless the user sends that text.
+- No mandatory network, cloud service, or portable package. Daily use stays offline. A Windows installer may be published for download; installing it must not require a cloud account. An optional assistant may use a user-supplied provider key and must leave the offline workflow intact when disabled. The assistant uses a profile-owned guide and a non-sensitive app snapshot; it does not receive private records unless the user sends that text.
 - Application profiles are local KARA identities, not aliases for OS user accounts.
 
 ## 2. Functional baseline by module
@@ -40,7 +40,7 @@ Unified grouped search across contacts, notes, categories, and tags with keyboar
 
 ### Personalization and profiles
 
-Settings center: general, appearance, dashboard, clock/calendar, contacts, notes, reminders, notifications, shortcuts, profiles, data, backup, security, and about. Settings are validated, searchable, section-resettable, exportable/importable, and recover to defaults when invalid. Support light/dark/system themes, accent and background colors, font, size, density, radius, sidebar width, animations, dashboard layout, view/column choices, autosave, startup/tray behavior, and confirmations. Notification settings include an optional in-app preference and a profile-owned care-notice cadence of one to four Windows notices per hour while the app is running. Care notices stay non-sensitive, rotate among currently relevant prompts, and pause while the app is locked. Each profile has isolated preferences/layout/theme/shortcuts/display settings and clearly defined data ownership.
+Settings center: general, appearance, dashboard, clock/calendar, contacts, notes, reminders, notifications, shortcuts, profiles, data, backup, security, and about. About shows the version, public repository, issue tracker, and contact email. Settings are validated, searchable, section-resettable, exportable/importable, and recover to defaults when invalid. Support light/dark/system themes, accent and background colors, font, size, density, radius, sidebar width, animations, dashboard layout, view/column choices, autosave, startup/tray behavior, and confirmations. Notification settings include an optional in-app preference and a profile-owned care-notice cadence of one to four Windows notices per hour while the app is running. Care notices stay non-sensitive, rotate among currently relevant prompts, and pause while the app is locked. Each profile has isolated preferences/layout/theme/shortcuts/display settings and clearly defined data ownership.
 
 ### Quick access and system integration
 
@@ -60,7 +60,7 @@ Manual and scheduled backups, location, retention, history, validation, restore 
 - Logs rotate, have bounded retention, and omit note content, passwords, and unnecessary personal data.
 - Theme tokens, visible keyboard focus, readable contrast, and appropriate empty/loading/error states are consistent.
 - Public interfaces have type hints and docstrings. Ruff is required; mypy is applied where practical.
-- No packaging work before explicit request.
+- Windows packaging produces one per-user installer. A later installer with the same identity upgrades the previous program files and keeps user data.
 
 ## 4. Acceptance evidence
 
@@ -71,7 +71,7 @@ Required performance dataset checks are 1,000, 10,000, and 50,000 contacts and 1
 ## 5. Out of scope until later approval
 
 - Cloud synchronization, remote services, telemetry, and mandatory network use.
-- Installer, portable distribution, or release packaging.
+- Portable distribution, automatic in-app updates, and signed installer certificates.
 - Automatic contact merge or silent replacement.
 - Global OS shortcuts without a dedicated supported adapter.
 - `.xls` import without a maintained reader.

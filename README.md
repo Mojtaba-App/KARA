@@ -38,7 +38,18 @@ GitHub Actions runs the same quality gates on every push and pull request: Ruff,
 
 The application stores data and logs under Qt's platform-specific application locations. It does not use a database file in the repository. The local virtual environment is excluded from version control. Vazirmatn is bundled locally under `src/kara/presentation/resources/fonts/` with its SIL Open Font License notice; the application does not download fonts at runtime.
 
-`.gitignore` keeps caches, local databases, secrets, editor leftovers, and AI session folders such as `.cursor/` off GitHub. Packaged product images, including `KARA_ai.png` under `src/kara/presentation/resources/icons/`, stay in the repository because the app loads them at runtime. Do not commit or push until you explicitly ask.
+`.gitignore` keeps caches, local databases, secrets, editor leftovers, build output, and AI session folders such as `.cursor/` off GitHub. Packaged product images, including `KARA_ai.png` under `src/kara/presentation/resources/icons/`, stay in the repository because the app loads them at runtime.
+
+## Windows installer
+
+Build the per-user Windows installer from the repository-local environment after PyInstaller is installed from the lock file and Inno Setup 6 is available:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
+powershell -NoProfile -ExecutionPolicy Bypass -File .\packaging\build_windows.ps1
+```
+
+The installer is written to `dist/windows/KARA-Setup-<version>.exe`. A later version with the same installer identity upgrades the previous install and keeps user data in the Qt application folders. Pushing a tag such as `v0.1.0` that matches the package version publishes that installer on GitHub Releases.
 
 ## Current dashboard functionality
 
@@ -46,7 +57,7 @@ The dashboard shows a time-of-day greeting, debounced global search across conta
 
 ## Current personalization functionality
 
-The settings center stores validated, profile-owned preferences for appearance, dashboard layout, clock, contacts, notes, reminders, notifications, assistant connection, and in-app shortcuts. Settings sections show related icons. The optional assistant can connect to OpenAI, Claude, Google, GapGPT, or an OpenAI-compatible endpoint after a connection test, and it can suggest, rewrite, sort, summarize, or chat without putting API keys in settings export. Settings keep a profile-owned assistant guide, chat turns show distinct colors and local timestamps, and outbound text is confirmed once per app entry. While KARA is running, optional Windows care notices can appear a few times per hour with short non-sensitive prompts such as saving notes, finishing reminders, or setting a lock password. The cadence is profile-owned, pauses while the app is locked, and stays off when in-app notifications are preferred so a modal dialog is not repeated. The settings workspace uses related action icons, a searchable section list, and a responsive layout that stacks on narrow windows. Settings can be searched, reset by section, exported, imported, and recovered to defaults when a stored value is invalid. Local profiles isolate contacts, notes, reminders, activity, layouts, and preferences. Pre-profile `QSettings` values for theme, clock, dashboard layout, and activity retention are migrated once into the active profile.
+The settings center stores validated, profile-owned preferences for appearance, dashboard layout, clock, contacts, notes, reminders, notifications, assistant connection, and in-app shortcuts. Settings sections show related icons. About shows the version, GitHub repository, issue tracker, and contact email for user reports and suggestions. The optional assistant can connect to OpenAI, Claude, Google, GapGPT, or an OpenAI-compatible endpoint after a connection test, and it can suggest, rewrite, sort, summarize, or chat without putting API keys in settings export. Settings keep a profile-owned assistant guide, chat turns show distinct colors and local timestamps, and outbound text is confirmed once per app entry. While KARA is running, optional Windows care notices can appear a few times per hour with short non-sensitive prompts such as saving notes, finishing reminders, or setting a lock password. The cadence is profile-owned, pauses while the app is locked, and stays off when in-app notifications are preferred so a modal dialog is not repeated. The settings workspace uses related action icons, a searchable section list, and a responsive layout that stacks on narrow windows. Settings can be searched, reset by section, exported, imported, and recovered to defaults when a stored value is invalid. Local profiles isolate contacts, notes, reminders, activity, layouts, and preferences. Pre-profile `QSettings` values for theme, clock, dashboard layout, and activity retention are migrated once into the active profile.
 
 ## Current messages and window layout
 
@@ -74,4 +85,4 @@ Contacts support profile-scoped create/edit, detail viewing, copy-to-clipboard, 
 
 ## Scope
 
-See `USER_GUIDE.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `SECURITY.md`, `PERFORMANCE.md`, `DEPENDENCIES.md`, `TEST_REPORT.md`, `RELEASE_NOTES.md`, and `ROADMAP.md`. Packaging and installers are intentionally out of scope until explicitly requested.
+See `USER_GUIDE.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `DATABASE_DESIGN.md`, `SECURITY.md`, `PERFORMANCE.md`, `DEPENDENCIES.md`, `TEST_REPORT.md`, `RELEASE_NOTES.md`, and `ROADMAP.md`. Portable zip builds and automatic in-app updates remain out of scope.

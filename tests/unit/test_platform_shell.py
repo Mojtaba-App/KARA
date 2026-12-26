@@ -43,6 +43,7 @@ def test_startup_command_launches_the_kara_module() -> None:
 
     assert command.endswith(" -m kara")
     assert command.startswith('"')
+    assert "KARA.exe" not in command
 
 
 def test_tray_adapter_reports_qt_capability(qapp) -> None:

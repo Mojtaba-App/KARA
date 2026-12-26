@@ -6,6 +6,7 @@ __pycache__/
 .eggs/
 build/
 dist/
+packaging/*.ico
 pip-wheel-metadata/
 
 # Local virtual environment

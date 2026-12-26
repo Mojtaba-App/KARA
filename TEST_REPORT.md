@@ -18,22 +18,24 @@
 
 | Check | Result |
 |---|---|
-| pytest | 197 passed, 0 failed, 0 skipped |
+| pytest | 203 passed, 0 failed, 0 skipped |
 | Line coverage | 82% (`kara`) |
 | Ruff | passed |
-| mypy | passed (`src`, 128 files) |
+| mypy | passed (`src`, 130 files) |
 | pip check | no broken requirements |
 | `python -m kara --check` | exit 0 |
+| Frozen `KARA.exe --check` | exit 0 |
+| Silent install, installed `--check`, uninstall | exit 0 |
 
 Collected tests by suite:
 
 | Suite | Tests |
 |---|---:|
-| unit | 72 |
-| gui | 79 |
+| unit | 76 |
+| gui | 81 |
 | integration | 45 |
 | performance | 1 |
-| **Total** | **197** |
+| **Total** | **203** |
 
 ## What the suites cover
 
@@ -63,8 +65,11 @@ Collected tests by suite:
 - The packaged KARA logo and assistant mascot load. The sidebar launcher opens chat. Chat turns keep question/answer text, timestamps, and a divider. Send confirmation is asked once per app entry. Contact form assistant buttons sit beside fields as compact icon controls. The assistant guide saves with settings and stays out of secrets.
 - Dashboard-only theme control, right-aligned section titles, readable tray menu icons, complete sidebar labels, floating assistant launcher, and the upward send icon are covered by GUI and icon tests.
 - Reminder timezone and repeat fields skip assistant buttons. Note titles use a single-line field tall enough for the full text. The dashboard summary stays on one line. Backup history rows are selectable before settings are saved, and restore can use the selected row.
+- About shows the repository, issues, and contact email.
+- Source and frozen Alembic paths resolve, frozen startup launches the executable, and the Windows packaging sources keep a stable installer identity.
+- The local Windows build produced `dist/windows/KARA-Setup-0.1.0.exe`. The frozen executable, a silent per-user install, and the installed `--check` command all exited 0. Uninstall removed the temporary program folder.
 
 ## Known gaps in test evidence
 
 - Native desktop verification in this session used offscreen Qt rendering because `QT_QPA_PLATFORM=offscreen` was set. Automated GUI tests ran in that environment.
-- Holiday calendars, FTS5, OS-global shortcuts, `.xls`, installer/portable packaging, and at-rest encryption are unimplemented and untested as product features.
+- Holiday calendars, FTS5, OS-global shortcuts, `.xls`, portable packaging, signed installers, and at-rest encryption are unimplemented and untested as product features.

@@ -229,10 +229,27 @@ class ThemeManager(QObject):
             QFrame#RemindersFilterBar, QFrame#RemindersToolbar,
             QFrame#RemindersListCard, QFrame#RemindersDetailsCard,
             QFrame#ContactTransferCard, QFrame#SettingsNavCard,
-            QFrame#SettingsContentCard, QFrame#SettingsToolbar {{
+            QFrame#SettingsContentCard, QFrame#SettingsToolbar,
+            QFrame#AboutHero, QFrame#AboutContactCard {{
                 background-color: {tokens.surface};
                 border: 1px solid {tokens.border};
                 border-radius: {radius + 4}px;
+            }}
+            QLabel#AboutTitle {{
+                color: {tokens.primary};
+                font-size: {self._display.font_size + 8}pt;
+                font-weight: 700;
+            }}
+            QLabel#AboutVersion {{
+                color: {tokens.text};
+                font-weight: 600;
+            }}
+            QLabel#AboutRepoValue, QLabel#AboutIssuesValue, QLabel#AboutEmailValue {{
+                color: {tokens.primary};
+                padding: 4px 0;
+            }}
+            QLabel#AboutLogo {{
+                background-color: transparent;
             }}
             QListWidget#SettingsSections {{
                 background-color: transparent;

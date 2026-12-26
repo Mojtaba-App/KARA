@@ -9,12 +9,12 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from kara.core.errors import DatabaseInitializationError
+from kara.core.resources import bundle_root
 
 
 def default_alembic_config_path() -> Path:
-    """Return the development source tree's Alembic configuration path."""
-    project_root = Path(__file__).resolve().parents[4]
-    return project_root / "alembic.ini"
+    """Return the Alembic configuration path for source and frozen builds."""
+    return bundle_root() / "alembic.ini"
 
 
 def upgrade_database(engine: Engine, config_path: Path | None = None) -> None:

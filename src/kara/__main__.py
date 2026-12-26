@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from PySide6.QtCore import QCoreApplication, QSettings, Qt
 from PySide6.QtWidgets import QApplication
 
+from kara import __version__
 from kara.application.assistant.service import AssistantService
 from kara.application.backup.service import BackupService
 from kara.application.contacts.import_export import (
@@ -38,7 +39,7 @@ def _create_application(arguments: Sequence[str]) -> QApplication:
     app = QApplication(list(arguments))
     QCoreApplication.setOrganizationName("KARA")
     QCoreApplication.setApplicationName("KARA")
-    QCoreApplication.setApplicationVersion("0.1.0")
+    QCoreApplication.setApplicationVersion(__version__)
     app.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
     apply_application_icon(app)
     install_rtl_input_filter(app)

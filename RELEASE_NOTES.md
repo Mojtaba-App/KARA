@@ -1,7 +1,7 @@
 # KARA 0.1.0 Release Notes
 
 **Date:** 2026-12-26  
-**Status:** First complete local delivery of the approved offline desktop assistant. No installer or portable package is included.
+**Status:** First complete local delivery of the approved offline desktop assistant, with a Windows installer. Portable packaging is not included.
 
 ## Highlights
 
@@ -21,6 +21,8 @@ KARA (کارا) is a Persian RTL Windows desktop assistant for contacts, notes, 
 - The window, tray, and sidebar now use the new KARA logo. The assistant mascot at the bottom of the sidebar opens chat. Chat turns are separated, colored, timestamped, and scrollable; send uses an icon button; outbound text is confirmed once per app entry; settings include an assistant guide for the connected model.
 - Theme selection is only on the dashboard and applies to the whole app. Section titles sit on the right. The Windows tray menu keeps dark text in dark mode and shows related icons. Sidebar labels stay complete, the assistant launcher floats gently in place, and the assistant send arrow tilts slightly upward.
 - Reminder timezone and repeat no longer show assistant buttons. Note titles are fully visible in a single-line field. The dashboard summary stays on one line. Backup history rows can be selected before settings are saved. Short settings labels stay on one line when the width allows it. `.gitignore` excludes local caches, secrets, and AI session folders.
+- About shows the version, GitHub repository, issue tracker, and contact email.
+- A per-user Windows installer replaces a previous install with the same identity and keeps user data. Frozen startup launches `KARA.exe` without a console.
 
 ## Upgrade notes
 
@@ -33,10 +35,10 @@ Schema revisions `0001` through `0006` apply automatically at startup. Legacy th
 - Recurrence has no yearly, weekday-set, or end-date grammar.
 - `.xls` is unsupported.
 - App lock does not encrypt the database. Profiles share one SQLite file; Windows account protection and disk encryption remain the practical controls.
-- Startup-from-login may show a console window because it launches `python -m kara`.
+- Source startup-from-login still launches `python -m kara`. The installed build launches `KARA.exe`.
 - Bulk contact insert remains the slowest measured path.
-- Packaging is deferred until explicitly requested.
+- Portable zip builds, automatic in-app updates, and a signed installer certificate are not included.
 
 ## Quality evidence
 
-See `TEST_REPORT.md` and `PERFORMANCE.md`. This release records 197 passed tests, 0 failed, 0 skipped, and 82% line coverage on Windows 11 / Python 3.12.10.
+See `TEST_REPORT.md` and `PERFORMANCE.md`. This release records 203 passed tests, 0 failed, 0 skipped, and 82% line coverage on Windows 11 / Python 3.12.10.

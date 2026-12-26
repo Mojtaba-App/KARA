@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QIcon, QResizeEvent, QShowEvent
+from PySide6.QtCore import QSize, Qt, QUrl, Signal
+from PySide6.QtGui import QDesktopServices, QIcon, QResizeEvent, QShowEvent
 from PySide6.QtWidgets import (
+    QApplication,
     QCheckBox,
     QComboBox,
     QFileDialog,
@@ -30,7 +31,16 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from kara import __version__
+from kara.about import (
+    CONTACT_EMAIL,
+    ISSUES_URL,
+    MAILTO_URL,
+    PRODUCT_NAME,
+    PRODUCT_SUMMARY,
+    PRODUCT_TAGLINE,
+    REPOSITORY_URL,
+    version_label,
+)
 from kara.application.assistant.service import AssistantService
 from kara.application.backup.service import BackupService
 from kara.application.preferences.service import PreferenceService
@@ -59,6 +69,7 @@ from kara.domain.security import MAX_PASSWORD_LENGTH, LockoutError, LockValidati
 from kara.domain.shortcuts import DEFAULT_SHORTCUTS, ShortcutValidationError, validate_sequence
 from kara.presentation.action_icons import apply_action_icon, current_action_colors
 from kara.presentation.assistant.fields import mark_skip_assistant
+from kara.presentation.branding import load_brand_pixmap
 from kara.presentation.design_system import ThemeTokens
 from kara.presentation.flow_layout import FlowLayout, wrap_button
 from kara.presentation.icons import section_icon
@@ -123,7 +134,7 @@ _SECTION_KEYWORDS = {
     "backup": "پشتیبان بازگردانی بازیابی پوشه زمان‌بندی",
     "security": "امنیت قفل گذرواژه بازیابی بی‌کاری رمز",
     "assistant": "دستیار هوش مصنوعی کلید جی پی تی کلاد گوگل گپ جی پی تی اتصال راهنما",
-    "about": "درباره نسخه",
+    "about": "درباره نسخه مخزن گیتهاب ایشیو رایانامه ایمیل پیشنهاد ارتباط",
 }
 _BACKUP_KIND_LABELS = {
     "manual": "دستی",
@@ -269,6 +280,10 @@ class SettingsPage(QWidget):
             (self.assistant_test_button, "spark"),
             (self.assistant_clear_key_button, "trash"),
             (self.assistant_restore_guide_button, "restore"),
+            (self.about_open_repo_button, "link"),
+            (self.about_open_issues_button, "link"),
+            (self.about_mail_button, "export"),
+            (self.about_copy_email_button, "copy"),
         )
         self._refresh_section_icons()
         for button, icon_name in mapping:
@@ -559,7 +574,7 @@ class SettingsPage(QWidget):
             "backup": self._backup_form(),
             "security": self._security_form(),
             "assistant": self._assistant_form(),
-            "about": self._note_page(f"کارا نسخه {__version__}\nدستیار رومیزی آفلاین"),
+            "about": self._about_page(),
         }
         for key, _label in _SECTIONS:
             self.stack.addWidget(self._scroll_page(pages[key]))
@@ -1102,6 +1117,165 @@ class SettingsPage(QWidget):
         label.setObjectName("MutedText")
         self._prefer_single_line(label)
         return self._form(label)
+
+    def _about_page(self) -> QWidget:
+        """Show product identity and public contact links."""
+        hero = QFrame()
+        hero.setObjectName("AboutHero")
+        hero_layout = QHBoxLayout(hero)
+        hero_layout.setContentsMargins(14, 14, 14, 14)
+        hero_layout.setSpacing(12)
+        self.about_logo = QLabel()
+        self.about_logo.setObjectName("AboutLogo")
+        self.about_logo.setPixmap(load_brand_pixmap(72))
+        self.about_logo.setFixedSize(72, 72)
+        self.about_logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.about_logo.setAccessibleName("نشان کارا")
+        identity = QVBoxLayout()
+        identity.setContentsMargins(0, 0, 0, 0)
+        identity.setSpacing(4)
+        self.about_name = QLabel(PRODUCT_NAME)
+        self.about_name.setObjectName("AboutTitle")
+        self.about_name.setAlignment(
+            Qt.AlignmentFlag.AlignRight
+            | Qt.AlignmentFlag.AlignAbsolute
+            | Qt.AlignmentFlag.AlignVCenter
+        )
+        self.about_version = QLabel(version_label())
+        self.about_version.setObjectName("AboutVersion")
+        self.about_version.setAlignment(
+            Qt.AlignmentFlag.AlignRight
+            | Qt.AlignmentFlag.AlignAbsolute
+            | Qt.AlignmentFlag.AlignVCenter
+        )
+        self.about_tagline = QLabel(PRODUCT_TAGLINE)
+        self.about_tagline.setObjectName("MutedText")
+        self.about_tagline.setAlignment(
+            Qt.AlignmentFlag.AlignRight
+            | Qt.AlignmentFlag.AlignAbsolute
+            | Qt.AlignmentFlag.AlignVCenter
+        )
+        identity.addWidget(self.about_name)
+        identity.addWidget(self.about_version)
+        identity.addWidget(self.about_tagline)
+        hero_layout.addWidget(self.about_logo, 0, Qt.AlignmentFlag.AlignTop)
+        hero_layout.addLayout(identity, 1)
+
+        summary = QLabel(PRODUCT_SUMMARY)
+        summary.setObjectName("MutedText")
+        summary.setWordWrap(True)
+        summary.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignTop
+        )
+
+        contact = QFrame()
+        contact.setObjectName("AboutContactCard")
+        contact_layout = QVBoxLayout(contact)
+        contact_layout.setContentsMargins(14, 14, 14, 14)
+        contact_layout.setSpacing(10)
+        contact_title = QLabel("ارتباط و پیشنهاد")
+        contact_title.setObjectName("WidgetHeading")
+        contact_title.setAlignment(
+            Qt.AlignmentFlag.AlignRight
+            | Qt.AlignmentFlag.AlignAbsolute
+            | Qt.AlignmentFlag.AlignVCenter
+        )
+        contact_hint = QLabel(
+            "برای گزارش مشکل، پیشنهاد یا پرسش از مخزن، ایشیو یا رایانامه استفاده کنید."
+        )
+        contact_hint.setObjectName("MutedText")
+        contact_hint.setWordWrap(True)
+        contact_hint.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignTop
+        )
+        self.about_repo_value = self._about_value("AboutRepoValue", REPOSITORY_URL)
+        self.about_issues_value = self._about_value("AboutIssuesValue", ISSUES_URL)
+        self.about_email_value = self._about_value("AboutEmailValue", CONTACT_EMAIL)
+        self.about_open_repo_button = QPushButton("باز کردن مخزن")
+        self.about_open_repo_button.setObjectName("AboutOpenRepoButton")
+        self.about_open_repo_button.setAccessibleName("باز کردن مخزن کارا در گیتهاب")
+        self.about_open_issues_button = QPushButton("باز کردن ایشیو")
+        self.about_open_issues_button.setObjectName("AboutOpenIssuesButton")
+        self.about_open_issues_button.setAccessibleName("باز کردن ایشیوهای کارا در گیتهاب")
+        self.about_mail_button = QPushButton("ارسال رایانامه")
+        self.about_mail_button.setObjectName("AboutMailButton")
+        self.about_mail_button.setAccessibleName("ارسال رایانامه به کارا")
+        self.about_copy_email_button = QPushButton("رونوشت رایانامه")
+        self.about_copy_email_button.setObjectName("AboutCopyEmailButton")
+        self.about_copy_email_button.setAccessibleName("رونوشت رایانامه کارا")
+        self.about_open_repo_button.clicked.connect(self._open_about_repository)
+        self.about_open_issues_button.clicked.connect(self._open_about_issues)
+        self.about_mail_button.clicked.connect(self._open_about_mail)
+        self.about_copy_email_button.clicked.connect(self._copy_about_email)
+        contact_layout.addWidget(contact_title)
+        contact_layout.addWidget(contact_hint)
+        contact_layout.addWidget(
+            self._about_row("مخزن", self.about_repo_value, self.about_open_repo_button)
+        )
+        contact_layout.addWidget(
+            self._about_row("ایشیو", self.about_issues_value, self.about_open_issues_button)
+        )
+        contact_layout.addWidget(
+            self._about_row(
+                "رایانامه",
+                self.about_email_value,
+                self.about_mail_button,
+                self.about_copy_email_button,
+            )
+        )
+        return self._form(hero, summary, contact)
+
+    def _about_value(self, object_name: str, text: str) -> QLabel:
+        label = QLabel(text)
+        label.setObjectName(object_name)
+        label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        label.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        label.setWordWrap(True)
+        return label
+
+    def _about_row(self, caption: str, value: QLabel, *buttons: QPushButton) -> QWidget:
+        host = QWidget()
+        layout = QVBoxLayout(host)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(6)
+        label = QLabel(caption)
+        self._prefer_single_line(label)
+        label.setAlignment(
+            Qt.AlignmentFlag.AlignRight
+            | Qt.AlignmentFlag.AlignAbsolute
+            | Qt.AlignmentFlag.AlignVCenter
+        )
+        actions = FlowLayout(spacing=8)
+        for button in buttons:
+            wrap_button(button)
+            actions.addWidget(button)
+        layout.addWidget(label)
+        layout.addWidget(value)
+        layout.addLayout(actions)
+        return host
+
+    def _open_about_repository(self) -> None:
+        self._open_about_url(REPOSITORY_URL, "مخزن کارا باز نشد.")
+
+    def _open_about_issues(self) -> None:
+        self._open_about_url(ISSUES_URL, "صفحه ایشیو باز نشد.")
+
+    def _open_about_mail(self) -> None:
+        self._open_about_url(MAILTO_URL, "برنامه رایانامه باز نشد.")
+
+    def _open_about_url(self, url: str, error_text: str) -> None:
+        if QDesktopServices.openUrl(QUrl(url)):
+            return
+        set_status(self.status_label, error_text, "error")
+
+    def _copy_about_email(self) -> None:
+        clipboard = QApplication.clipboard()
+        if clipboard is None:
+            set_status(self.status_label, "رونوشت رایانامه انجام نشد.", "error")
+            return
+        clipboard.setText(CONTACT_EMAIL)
+        set_status(self.status_label, "رایانامه رونوشت شد.", "success")
 
     def _prefer_single_line(self, label: QLabel) -> None:
         """Keep a settings label on one line whenever the current width allows it."""

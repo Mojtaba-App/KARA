@@ -28,6 +28,7 @@ Setuptools 75.8.0 is the build backend pin.
 | pytest-cov | 6.0.0 |
 | ruff | 0.9.10 |
 | mypy | 1.15.0 |
+| PyInstaller | 6.22.3 |
 
 ## Support boundaries
 
@@ -40,7 +41,8 @@ Setuptools 75.8.0 is the build backend pin.
 - `.xls` import is unsupported.
 - Ordinary SQLite files are not encrypted. The optional app lock is UI access control only.
 - Native OS file dialogs keep the host language.
-- Packaging, installer, and portable builds are out of scope until explicitly requested.
+- Windows delivery uses PyInstaller 6.22.3 and Inno Setup 6. The installer is a per-user setup program. Portable builds are out of scope.
+- PyInstaller is a packaging tool, not a runtime dependency of the installed application.
 
 ## Upgrade notes
 

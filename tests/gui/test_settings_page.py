@@ -3,7 +3,9 @@
 from pathlib import Path
 
 from PySide6.QtCore import QSettings, Qt
+from PySide6.QtWidgets import QApplication
 
+from kara.about import CONTACT_EMAIL, ISSUES_URL, MAILTO_URL, REPOSITORY_URL
 from kara.application.contacts.service import ContactService
 from kara.application.notes.service import NoteService
 from kara.application.preferences.service import PreferenceService
@@ -104,6 +106,74 @@ def test_settings_search_hides_unrelated_sections(qtbot, tmp_path: Path) -> None
             if not page.section_list.item(index).isHidden()
         ]
         assert security_visible == ["امنیت"]
+        page.search_input.setText("رایانامه")
+        about_visible = [
+            page.section_list.item(index).text()
+            for index in range(page.section_list.count())
+            if not page.section_list.item(index).isHidden()
+        ]
+        assert about_visible == ["درباره"]
+    finally:
+        window.close()
+        engine.dispose()
+
+
+def test_about_section_shows_repository_issues_and_email(
+    qtbot, tmp_path: Path, monkeypatch
+) -> None:
+    engine, window, _preferences, _profiles, _profile_id, _contacts = _wired_window(qtbot, tmp_path)
+    opened: list[str] = []
+
+    def fake_open(url) -> bool:
+        opened.append(url.toString())
+        return True
+
+    monkeypatch.setattr(
+        "kara.presentation.settings.page.QDesktopServices.openUrl",
+        fake_open,
+    )
+    try:
+        page = window.settings_page
+        assert page is not None
+        about_row = next(
+            index
+            for index in range(page.section_list.count())
+            if page.section_list.item(index).text() == "درباره"
+        )
+        page.section_list.setCurrentRow(about_row)
+        window.show()
+        qtbot.waitExposed(window)
+        window._select_section("settings")
+        window.resize(960, 680)
+        assert page.section_title.text() == "درباره"
+        assert page.about_name.text() == "کارا"
+        assert "0.1.0" in page.about_version.text()
+        assert page.about_repo_value.text() == REPOSITORY_URL
+        assert page.about_issues_value.text() == ISSUES_URL
+        assert page.about_email_value.text() == CONTACT_EMAIL
+        assert page.about_repo_value.layoutDirection() is Qt.LayoutDirection.LeftToRight
+        assert page.about_email_value.layoutDirection() is Qt.LayoutDirection.LeftToRight
+        assert not page.about_open_repo_button.icon().isNull()
+        assert not page.about_open_issues_button.icon().isNull()
+        assert not page.about_mail_button.icon().isNull()
+        assert not page.about_copy_email_button.icon().isNull()
+        page.about_open_repo_button.click()
+        page.about_open_issues_button.click()
+        page.about_mail_button.click()
+        assert opened[:2] == [REPOSITORY_URL, ISSUES_URL]
+        assert opened[2].startswith(f"mailto:{CONTACT_EMAIL}")
+        assert "پیشنهاد" in opened[2] or "%D9%BE" in opened[2]
+        assert MAILTO_URL.startswith(f"mailto:{CONTACT_EMAIL}")
+        page.about_copy_email_button.click()
+        clipboard = QApplication.clipboard()
+        assert clipboard is not None
+        assert clipboard.text() == CONTACT_EMAIL
+        assert "رونوشت" in page.status_label.text()
+        window.resize(720, 560)
+        assert page.about_open_repo_button.isEnabled()
+        assert page.about_copy_email_button.isEnabled()
+        assert page.about_open_repo_button.text() == "باز کردن مخزن"
+        assert page.about_copy_email_button.text() == "رونوشت رایانامه"
     finally:
         window.close()
         engine.dispose()

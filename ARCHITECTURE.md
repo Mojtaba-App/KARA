@@ -1,6 +1,6 @@
 # KARA Architecture
 
-**Status:** Phases 1–12 validated; packaging remains deferred until explicitly requested  
+**Status:** Phases 1–12 validated; Windows installer packaging is available  
 **Repository folder:** `KARA`  
 **Product:** KARA (کارا)  
 **Target runtime:** Python 3.12+ and PySide6 / Qt 6
@@ -9,7 +9,7 @@
 
 KARA is an offline-first desktop productivity application for Windows 10/11, with a cross-platform core. The first implementation must prioritize reliable local data, Persian/RTL usability, and testable boundaries. Linux and macOS support must not require platform-specific behavior in domain or application code.
 
-No mandatory network service, installer, portable package, or cloud dependency is in scope. An optional user-configured assistant may call a chosen AI provider after the user enables it and stores a key. The assistant receives a profile-owned guide and a non-sensitive snapshot of the active section and local record counts so it can help across the app without reading private records by itself. Platform-specific functions (tray behavior, startup integration, OS notifications, and system theme detection) belong behind infrastructure adapters and may report unsupported capability rather than silently pretending to work.
+No mandatory network service, portable package, or cloud dependency is required for daily use. A Windows installer is a delivery artifact, not a runtime service. An optional user-configured assistant may call a chosen AI provider after the user enables it and stores a key. The assistant receives a profile-owned guide and a non-sensitive snapshot of the active section and local record counts so it can help across the app without reading private records by itself. Platform-specific functions (tray behavior, startup integration, OS notifications, and system theme detection) belong behind infrastructure adapters and may report unsupported capability rather than silently pretending to work. Frozen builds resolve Alembic files from the bundle root and register the installed executable for Windows startup.
 
 ## 2. Layered architecture
 
@@ -130,6 +130,7 @@ KARA/
 │           └── resources/        # icons and license-cleared assets
 ├── migrations/
 │   └── versions/
+├── packaging/                    # Windows PyInstaller spec and Inno Setup sources
 ├── tests/
 │   ├── unit/
 │   ├── integration/
@@ -144,4 +145,4 @@ The structure is a boundary guide, not a requirement to create empty packages in
 
 Use the requested stack where it solves a real need: PySide6, SQLAlchemy 2.x, Alembic, `jdatetime`, `openpyxl`, and `tzdata`; use Python's standard `csv`, `json`, `datetime`, `zoneinfo`, and logging modules. Current direct and development pins are in `pyproject.toml`; the validated Windows CPython 3.12 development closure is in `requirements.lock.txt`. Add feature-specific dependencies only in the phase that needs them. Phase 7 added `tzdata` so Windows can resolve IANA timezone IDs.
 
-Phase 10 added `argon2-cffi` for Argon2id application-lock hashes after a Windows CPython 3.12 compatibility check. At-rest encryption remains deferred; no SQLCipher or other encryption dependency was added. Do not add an `.xls` reader unless an actively maintained compatible library is justified.
+Phase 10 added `argon2-cffi` for Argon2id application-lock hashes after a Windows CPython 3.12 compatibility check. At-rest encryption remains deferred; no SQLCipher or other encryption dependency was added. Do not add an `.xls` reader unless an actively maintained compatible library is justified. Windows packaging added PyInstaller as a build-only tool; the installed application does not depend on it at runtime.

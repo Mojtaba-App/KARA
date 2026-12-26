@@ -6,6 +6,8 @@ import sys
 from dataclasses import dataclass
 from typing import Protocol
 
+from kara.core.resources import is_frozen
+
 STARTUP_VALUE_NAME = "KARA"
 
 
@@ -152,6 +154,8 @@ def create_startup_adapter() -> StartupAdapter:
 
 
 def default_startup_command() -> str:
-    """Return a quoted module launch command for the current interpreter."""
+    """Return a quoted launch command for the installed app or the source interpreter."""
     executable = sys.executable
+    if is_frozen():
+        return f'"{executable}"'
     return f'"{executable}" -m kara'
